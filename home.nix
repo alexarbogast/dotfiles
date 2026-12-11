@@ -7,6 +7,7 @@
     pkgs.curl
     pkgs.fastfetch
     pkgs.htop
+    pkgs.nerd-fonts.fira-code
     pkgs.git-graph
   ];
 
@@ -22,6 +23,8 @@
   home.sessionPath = [
     "$HOME/bin"
   ];
+
+  fonts.fontconfig.enable = true;
 
   programs.alacritty = {
     enable = true;
