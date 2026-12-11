@@ -9,6 +9,7 @@
     pkgs.htop
     pkgs.nerd-fonts.fira-code
     pkgs.git-graph
+    pkgs.xclip
   ];
 
   home.file = {
