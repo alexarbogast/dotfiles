@@ -4,9 +4,10 @@
   home.stateVersion = "26.05";
 
   home.packages = [
+    pkgs.bat
+    pkgs.btop
     pkgs.clang-tools
     pkgs.curl
-    pkgs.fastfetch
     pkgs.htop
     pkgs.nerd-fonts.fira-code
     pkgs.git-graph
@@ -68,6 +69,7 @@
       bind '"\e[B": history-search-forward'
     '';
   };
+  programs.fastfetch.enable = true;
   programs.lazygit = {
     enable = true;
     settings = {
@@ -115,6 +117,10 @@
       # Keybinds
       bind = setw synchronize-panes
     '';
+  };
+  programs.zoxide = {
+    enable = true;
+    enableBashIntegration = true;
   };
 
   # Let Home Manager install and manage itself.

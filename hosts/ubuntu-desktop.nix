@@ -14,6 +14,44 @@
     package = lib.mkForce pkgs.alacritty;
   };
 
+  programs.fastfetch = {
+    enable = true;
+    settings = {
+      logo.source = "ubuntu_old";
+      modules = [
+        "title"
+        "separator"
+        "os"
+        "host"
+        "kernel"
+        "uptime"
+        "packages"
+        "shell"
+        "display"
+        "de"
+        "wm"
+        "wmtheme"
+        "theme"
+        "icons"
+        "font"
+        "cursor"
+        "terminal"
+        "terminalfont"
+        "cpu"
+        "gpu"
+        "memory"
+        "swap"
+        "disk"
+        "localip"
+        "battery"
+        "poweradapter"
+        "locale"
+        "break"
+        "colors"
+      ];
+    };
+  };
+
   dconf.settings = {
     "org/gnome/settings-daemon/plugins/media-keys" = {
       terminal = [ "" ];
