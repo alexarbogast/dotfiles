@@ -1,116 +1,215 @@
 # Dotfiles
 
 [![Install](https://github.com/alexarbogast/dotfiles/actions/workflows/test-install.yml/badge.svg)](https://github.com/alexarbogast/dotfiles/actions/workflows/test-install.yml)
+[![Nix Flake](https://img.shields.io/badge/Nix-flake-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
+[![Home Manager](https://img.shields.io/badge/Home_Manager-7EBAE4?logo=nixos&logoColor=white)](https://github.com/nix-community/home-manager)
+
+
+Personal dotfiles and development environment configurations.
+
+> **Branch note:** `home-manager` is currently the most up-to-date version of this repository.
+> It builds upon the original configuration, retaining the core applications and packages while using a declarative management system with Nix and Home Manager.
 
 ## Installation
 
-Clone the repository into the user's home directory.
+### 1. Clone the repository
+
+Clone the `home-manager` branch into your home directory:
 
 ```shell
-git clone git@github.com:alexarbogast/dotfiles.git ~/.dotfiles
+git clone --branch home-manager git@github.com:alexarbogast/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-> [!NOTE]
-> Ensure that the following scripts are run from the root of the dotfile's
-> repository. WARNING: These scripts will overwrite any existing configuration
-> so ensure you have made the necessary backups before continuing.
+### 2. Install Nix
 
-Run the [bootstrap.sh](./install/bootstrap.sh) script to create symbolic links
-for the provided configuration files in your `~/.config` directory. The
-`links.prop` file in each configuration provides the linked files, folders, and
-their corresponding link paths in the `~/.config` directory.
+This repository uses [Nix](https://nixos.org/) and [Home Manager](https://github.com/nix-community/home-manager) to declaratively manage user packages and configuration.
 
-```
-./install/bootstrap.sh:
-A script for symbolically linking dotfiles to the appropriate directories.
-
-USAGE: bootstrap.sh [option] ...
-Options:
-    -b            run bootstrap in batch mode (without manual intervention)
-                  warning: overwrites all symbolic links by default.
-    -h            print this help message and exit
-```
-
-Run the [install.sh](./install/install.sh) script to install the applications
-and programs used with the provided configuration. The installation script uses
-Whiptail for an interactive dialog that allows the user to select the
-applications for installation, or use the `-b` argument for batch installation
-(this will install all applications by default).
+I recommend installing [Determinate Nix](https://determinate.systems/products/nix/), which provides a convenient installation process and enables Flakes by default:
 
 ```shell
-sudo apt update
-sudo apt install whiptail
+curl -fsSL https://install.determinate.systems/nix | sh -s -- install
 ```
 
+Follow the installer's instructions and restart your terminal if necessary.
+
+
+### 3. Configure your host (optional)
+
+The repository separates shared user configuration from host-specific settings.
+
+- `home.nix` contains shared packages, applications, fonts, shell configuration, and other user preferences.
+- `hosts/` contains configuration specific to individual machines, such as desktop environment settings, graphics drivers, and other host-dependent components.
+
+> [!NOTE]
+> The additional *overhead* that comes with managing host-specific configurations is an unavoidable consequence of the declarative management system -- a worthy trade-off in my personal opinion.
+
+If a configuration already exists for your machine, you can skip this step.
+Otherwise, you can add your own host configuration:
+
+1. Create a new file under `hosts/`, using your hostname. For example:
+
+   ```text
+   hosts/
+   ├── ubuntu-desktop.nix
+   └── my-new-host.nix
+   ```
+
+2. Add your host-specific settings to that file. For example:
+
+   ```nix
+   { ... }:
+
+   {
+     # Host-specific configuration goes here.
+   }
+   ```
+
+3. Register the configuration in `flake.nix` under `homeConfigurations`, using the naming convention `username@hostname`.
+
+   For example:
+
+   ```nix
+   "uname@my-new-host" = mkHome {
+     username = "uname";
+     extraModules = [ ./hosts/my-new-host.nix ];
+   };
+   ```
+
+Home Manager automatically selects a configuration matching the current `username@hostname`. If no host-specific configuration exists, it falls back to the configuration matching the username alone.
+
+This allows shared settings to remain consistent across machines while supporting individual host requirements, such as varying graphics drivers.
+
+### 4. Bootstrap Home Manager
+
+From the root of the repository, activate the Home Manager configuration:
+
+```bash
+nix run home-manager/master -- switch --flake .
 ```
-./install/install.sh
-A script for installing common package groups.
 
-USAGE: install.sh [option] ...
-Options:
-    -b                Run install in batch mode (no UI)
-    --exclude <pkg>   Exclude packages
-    --list            List available software packages
-    -h                Show this help
+If Home Manager reports that existing files would be clobbered, you can automatically back them up before activating the configuration:
+
+```bash
+nix run home-manager/master -- switch -b backup --flake .
 ```
 
-### Installed Applications
+This preserves conflicting files by renaming them with a `.backup` suffix.
 
-The installed applications include:
+### 5. NVIDIA graphics support (optional)
 
-- Ubuntu Base
-  - software-properties-common, build-essential, curl, wget, unzip, git,
-  fontconfig, neofetch, python3, python3-pip, python3-venv
-- Fonts
-  - FiraCode [Nerd Font](https://github.com/ryanoasis/nerd-fonts)
-- [Alacritty](https://alacritty.org/) terminal emulator
-- [Starship](https://starship.rs/) shell prompt
-- [Tmux](https://github.com/tmux/tmux/wiki) terminal multiplexer
-- [Neovim](https://neovim.io/) terminal editor
-- [Lazygit](https://github.com/jesseduffield/lazygit) terminal UI for git
-- [Miniconda](https://docs.anaconda.com/miniconda/) minimal installer for conda
+On non-NixOS Linux distributions, applications installed through Nix may not automatically have access to the host's OpenGL and Vulkan drivers.
+
+Home Manager provides GPU integration for these systems through `targets.genericLinux`. For NVIDIA systems, some additional configuration is required.
+
+First, determine the NVIDIA driver version installed on the host:
+
+```bash
+nvidia-smi --query-gpu=driver_version --format=csv,noheader
+```
+
+Next, retrieve the hash of the corresponding NVIDIA driver installer. Replace `VERSION` with the version reported by `nvidia-smi`:
+
+```bash
+nix store prefetch-file \
+  https://download.nvidia.com/XFree86/Linux-x86_64/VERSION/NVIDIA-Linux-x86_64-VERSION.run
+```
+
+Add the following to your NVIDIA host configuration (`hosts/<hostname>.nix`):
+
+```nix
+{ ... }:
+
+{
+  targets.genericLinux.enable = true;
+
+  targets.genericLinux.gpu.nvidia = {
+    enable = true;
+    version = "VERSION";
+    sha256 = "HASH";
+  };
+}
+```
+
+Replace `VERSION` and `HASH` with the values obtained above. The driver version must match the version installed on the host system.
+
+After activating Home Manager, it may print a message requesting that you run a setup script with `sudo`. Run the designated command. This configures the host to expose the graphics libraries to Nix applications and ensures they are available after reboot.
+
+For more information, see the [Home Manager GPU documentation](https://nix-community.github.io/home-manager/index.xhtml#sec-usage-gpu-non-nixos).
+
+
+## Updating the Configuration
+
+The `hm-switch` shell function provides a convenient way to rebuild and activate the Home Manager configuration.
+
+With no arguments, it automatically selects the configuration based on the current user and hostname:
+
+```bash
+hm-switch
+```
+
+You can also explicitly select a configuration:
+
+```bash
+hm-switch alex
+hm-switch uname@my-new-host
+```
+
+To update package versions and flake dependencies, run:
+
+```bash
+dotfiles # cd to dotfiles directory
+nix flake update
+hm-switch
+```
+
+The `nix flake update` command updates the dependencies pinned in `flake.lock`. Running `hm-switch` then builds and activates the updated configuration.
+
+
+## Installed Applications
+
+Home Manager declaratively manages the user environment, including packages, fonts, and application configurations.
+
+Some of the applications and tools configured in this repository include:
+
+- **Terminal:** Alacritty
+- **Shell:** Bash, Starship, Zoxide
+- **Terminal multiplexer:** tmux
+- **Editor:** Neovim with NvChad
+- **Git:** Lazygit
+- **System information:** Fastfetch
+- **Fonts:** FiraCode Nerd Font
+
+Additional packages and application configurations are maintained in `home.nix` and the associated configuration directories.
+
 
 ## Bash Shortcuts and Local Setup
 
-The dotfile's directory is appended to the environment variables through the
-`.env.sh` script added during installation. To navigate to the dotfiles
-directory, simply type `dotfiles` in a terminal.
+The `dotfiles` alias provides a convenient way to navigate to the repository:
 
-See [aliases.sh](./bash/aliases.sh) for the list of additional aliases. Custom
-aliases and bash scripts can be added in a `bash/local_aliases.sh` script that
-is ignored in the repo diff.
+```bash
+dotfiles
+```
 
-Custom executables and scripts can be added to the users `~/bin` directory that
-is added to `PATH` if it exists.
+Additional shell aliases are defined in `home.nix`, while reusable Bash functions are maintained in `bash/functions.sh`.
+
+Custom aliases can be added to `~/.config/bash/local_aliases.sh` by using the `local_aliases` alias. This file is sourced automatically when it exists and is not managed by Git, allowing local customizations without modifying the repository.
+
+Custom executables and scripts can be added to the user's `~/bin` directory, which is included in `PATH`.
 
 ## Neovim
 
-The neovim configuration is built on top of [nvchad](https://nvchad.com/). Two
-commands are need to install the proper treesitter parsers and mason packages.
-```
-nvim
+The Neovim configuration is built on top of [NvChad](https://nvchad.com/).
 
-# Run in neovim
+When launching Neovim for the first time, run the following commands to install the required Treesitter parsers and Mason packages:
+
+```bash
+nvim
+```
+
+Within Neovim:
+
+```vim
 :MasonInstallAll
 :TSInstallAll
 ```
-
-## Docker
-
-See the [README.md](./docker/README.md) in the `docker` folder for info on
-testing the dotfiles in Docker.
-
-The pre-built docker image can be pulled from github.
-
-```bash
-docker pull ghcr.io/alexarbogast/dotfiles:latest
-docker run -it --rm -u ubuntu ubuntu:dotfiles bash
-```
-
-## Regolith
-
-The [regolith branch](https://github.com/alexarbogast/dotfiles/tree/regolith)
-contains configuration files for the [Regolith](https://regolith-desktop.com/)
-desktop environment. This branch is rebased on the master branch to maintain the
-Regolith configuration on top of the existing base configuration.
