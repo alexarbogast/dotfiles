@@ -52,6 +52,13 @@
     };
   };
 
+  programs.texlive = {
+    enable = true;
+    extraPackages = tpkgs: {
+      inherit (tpkgs) scheme-full;
+    };
+  };
+
   dconf.settings = {
     "org/gnome/settings-daemon/plugins/media-keys" = {
       terminal = [ "" ];

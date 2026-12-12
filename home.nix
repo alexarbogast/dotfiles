@@ -118,6 +118,7 @@
       bind = setw synchronize-panes
     '';
   };
+  programs.zathura.enable = true;
   programs.zoxide = {
     enable = true;
     enableBashIntegration = true;
