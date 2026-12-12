@@ -1,4 +1,5 @@
 { config, pkgs, ... }:
+
 {
   home.stateVersion = "26.05";
 
@@ -29,6 +30,7 @@
 
   programs.alacritty = {
     enable = true;
+    package = null; # prevent Home Manager from installing Alacritty by default
   };
   programs.bash = {
     enable = true;

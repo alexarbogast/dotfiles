@@ -20,25 +20,13 @@
         "type": "github"
       }
     },
-    "my-nvchad-config": {
-      "flake": false,
-      "locked": {
-        "path": "./nvim",
-        "type": "path"
-      },
-      "original": {
-        "path": "./nvim",
-        "type": "path"
-      },
-      "parent": []
-    },
     "nix4nvchad": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ],
         "nvchad-starter": [
-          "my-nvchad-config"
+          "nvchad-config"
         ]
       },
       "locked": {
@@ -71,12 +59,24 @@
         "type": "github"
       }
     },
+    "nvchad-config": {
+      "flake": false,
+      "locked": {
+        "path": "./nvim",
+        "type": "path"
+      },
+      "original": {
+        "path": "./nvim",
+        "type": "path"
+      },
+      "parent": []
+    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "my-nvchad-config": "my-nvchad-config",
         "nix4nvchad": "nix4nvchad",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nvchad-config": "nvchad-config"
       }
     }
   },

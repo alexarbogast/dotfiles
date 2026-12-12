@@ -1,16 +1,12 @@
 hm-switch() {
-  case "$USER" in
-    alex)
-      home-manager switch --flake "$HOME/.dotfiles#alex-home" "$@"
-      ;;
-    owa)
-      home-manager switch --flake "$HOME/.dotfiles#owa-home" "$@"
-      ;;
-    *)
-      echo "No Home Manager configuration for user '$USER'" >&2
-      return 1
-      ;;
-  esac
+  local flake="$HOME/.dotfiles"
+
+  if [[ $# -gt 0 && "$1" != -* ]]; then
+    flake+="#$1"
+    shift
+  fi
+
+  home-manager switch --flake "$flake" "$@"
 }
 
 local_aliases() {
