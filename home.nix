@@ -38,6 +38,7 @@
 
     bashrcExtra = ''
       source "${./bash/functions.sh}"
+      source "${./bash/miniconda.sh}"
       if [[ -f "$HOME/.config/bash/local_aliases.sh" ]]; then
         source "$HOME/.config/bash/local_aliases.sh"
       fi
