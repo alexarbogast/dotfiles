@@ -16,7 +16,7 @@ Personal dotfiles and development environment configurations.
 
 Clone the `home-manager` branch into your home directory:
 
-```shell
+```bash
 git clone --branch home-manager git@github.com:alexarbogast/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ```
@@ -27,7 +27,7 @@ This repository uses [Nix](https://nixos.org/) and [Home Manager](https://github
 
 I recommend installing [Determinate Nix](https://determinate.systems/products/nix/), which provides a convenient installation process and enables Flakes by default:
 
-```shell
+```bash
 curl -fsSL https://install.determinate.systems/nix | sh -s -- install
 ```
 
