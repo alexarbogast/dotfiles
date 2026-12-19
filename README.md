@@ -199,17 +199,12 @@ Custom executables and scripts can be added to the user's `~/bin` directory, whi
 
 ## Neovim
 
-The Neovim configuration is built on top of [NvChad](https://nvchad.com/).
+The Neovim configuration is built on [NvChad](https://nvchad.com/) and uses [`nix4nvchad`](https://github.com/nix-community/nix4nvchad) for declarative and reproducible installation and configuration.
+LSP servers, formatters, and other development tools are installed through Home Manager using `programs.nvchad.extraPackages`, while [Lazy](https://github.com/folke/lazy.nvim) manages Neovim plugins.
 
-When launching Neovim for the first time, run the following commands to install the required Treesitter parsers and Mason packages:
+To update Neovim plugins, run `:Lazy sync` within Neovim.
+Then, copy the updated lock file into the dotfiles repository and commit the change.
 
-```bash
-nvim
 ```
-
-Within Neovim:
-
-```vim
-:MasonInstallAll
-:TSInstallAll
+cp ~/.config/nvim/lazy-lock.json ~/.dotfiles/nvim/lazy-lock.json
 ```

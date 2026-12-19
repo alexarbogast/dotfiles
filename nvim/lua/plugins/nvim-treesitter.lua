@@ -1,21 +1,22 @@
 return {
   "nvim-treesitter/nvim-treesitter",
-  opts = {
-    ensure_installed = {
+  branch = "main",
+  lazy = false,
+  build = ":TSUpdate",
+  config = function()
+    require("nvim-treesitter").install({
+      "bash",
+      "cpp",
+      "json",
       "lua",
       "markdown",
       "markdown_inline",
       "nix",
       "python",
-      "cpp",
-      "yaml",
       "toml",
-      "bash",
-      "xml",
       "vimdoc",
-    },
-    indent = {
-      enable = false,
-    },
-  },
+      "xml",
+      "yaml",
+    })
+  end,
 }

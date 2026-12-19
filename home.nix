@@ -81,12 +81,19 @@
   };
   programs.nvchad = {
     enable = true;
+    lazy-lock = builtins.readFile ./nvim/lazy-lock.json;
     extraPackages = with pkgs; [
-      black
       lua-language-server
-      nixfmt
       stylua
+      pyright
+      mypy
+      black
+      rust-analyzer
+      clang-tools
+      texlab
+      prettier
       ripgrep
+      nixfmt
     ];
   };
   programs.starship = {
