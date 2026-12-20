@@ -11,6 +11,7 @@
     pkgs.htop
     pkgs.nerd-fonts.fira-code
     pkgs.git-graph
+    pkgs.tree
     pkgs.uv
     pkgs.xclip
   ];
@@ -69,6 +70,13 @@
       bind '"\e[A": history-search-backward'
       bind '"\e[B": history-search-forward'
     '';
+  };
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    enableBashIntegration = true;
+    enableGitIntegration = true;
+    silent = false;
   };
   programs.fastfetch.enable = true;
   programs.lazygit = {
