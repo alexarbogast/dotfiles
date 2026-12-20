@@ -11,6 +11,7 @@
     pkgs.htop
     pkgs.nerd-fonts.fira-code
     pkgs.git-graph
+    pkgs.uv
     pkgs.xclip
   ];
 
@@ -38,7 +39,6 @@
 
     bashrcExtra = ''
       source "${./bash/functions.sh}"
-      source "${./bash/miniconda.sh}"
       if [[ -f "$HOME/.config/bash/local_aliases.sh" ]]; then
         source "$HOME/.config/bash/local_aliases.sh"
       fi
