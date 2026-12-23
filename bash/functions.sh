@@ -46,3 +46,32 @@ build_compile_commands() {
     cp ./compile_commands.json .
 }
 alias bcc=build_compile_commands
+
+git-vim() {
+    if [[ $# -ne 1 ]]; then
+        echo "Usage: git-vim <repository-url>"
+        return 1
+    fi
+
+    local repo="$1"
+    local tmp_dir
+
+    tmp_dir=$(mktemp -d) || return 1
+
+    # Clean up on exit or interruption.
+    trap 'rm -rf "$tmp_dir"' EXIT INT TERM
+
+    echo "Cloning $repo..."
+    if ! git clone "$repo" "$tmp_dir/repo"; then
+        return 1
+    fi
+
+    (
+        cd "$tmp_dir/repo" || exit 1
+        nvim
+    )
+
+    # Cleanup temporary clone.
+    rm -rf "$tmp_dir"
+    trap - EXIT INT TERM
+}
