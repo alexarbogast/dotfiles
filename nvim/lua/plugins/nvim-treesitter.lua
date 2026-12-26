@@ -7,6 +7,7 @@ return {
     require("nvim-treesitter").install({
       "bash",
       "cpp",
+      "dockerfile",
       "json",
       "lua",
       "markdown",
