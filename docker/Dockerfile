@@ -1,34 +1,37 @@
-FROM ubuntu:jammy
+FROM ubuntu:24.04
 
-ARG INSTALL_DOTFILES=true
+ARG USERNAME=alex
 
-ARG USERNAME=ubuntu
-ARG USER_UID=1000
-ARG USER_GID=$USER_UID
+ENV DEBIAN_FRONTEND=noninteractive
+ENV NIX_CONFIG="experimental-features = nix-command flakes"
 
-ARG DEBIAN_FRONTEND=noninteractive
-
+# Install prerequisites and create a non-root user
 RUN apt-get update && apt-get install -y --no-install-recommends \
-  ubuntu-desktop \
-  sudo \
-  git \
-  && rm -rf /var/lib/apt/lists/*
+    ca-certificates \
+    curl \
+    git \
+    xz-utils \
+    && rm -rf /var/lib/apt/lists* \
+    && useradd --create-home --shell /bin/bash ${USERNAME} \
+    && mkdir -p /nix \
+    && chown "${USERNAME}:${USERNAME}" /nix
 
-RUN groupadd --gid $USER_GID $USERNAME \
-    && useradd -s /bin/bash --uid $USER_UID --gid $USER_GID -m $USERNAME \
-    && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
-    && chmod 0440 /etc/sudoers.d/$USERNAME
 
-USER $USERNAME
-RUN if [ "$INSTALL_DOTFILES" = "true" ]; then \
-      git clone https://github.com/alexarbogast/dotfiles.git ~/.dotfiles && \
-      ~/.dotfiles/install/bootstrap.sh -b && \
-      ~/.dotfiles/install/install.sh -b \
-        --exclude miniconda \
-        --exclude alacritty && \
-      sudo apt-get autoremove -y && \
-      sudo apt-get clean && \
-      sudo rm -rf /var/lib/apt/lists/*; \
-    fi
+USER ${USERNAME}
+ENV USER=${USERNAME}
+ENV PATH="/home/${USERNAME}/.nix-profile/bin:${PATH}"
 
-USER root
+# Install single-user Nix
+RUN curl -L https://nixos.org/nix/install \
+    | sh -s -- --no-daemon
+
+# Copy dotfiles and activate Home Manager
+COPY --chown=${USERNAME}:${USERNAME} . /home/${USERNAME}/.dotfiles
+
+WORKDIR /home/${USERNAME}/
+
+RUN nix run home-manager/master -- switch \
+    -b backup \
+    --flake ~/.dotfiles#${USERNAME}
+
+CMD ["/bin/bash", "--login"]
