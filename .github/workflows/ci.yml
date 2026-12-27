@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [home-manager]
+  pull_request:
+    branches: [home-manager]
+  workflow_dispatch:
+
+jobs:
+  # -------------------------------------------------------
+  # Job 1: Test Home Manager configuration
+  # -------------------------------------------------------
+  home-manager:
+    name: Build Home Manager configuration
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout dotfiles
+        uses: actions/checkout@v4
+
+      - name: Install Determinate Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Build Home Manager configuration
+        run: nix build .#homeConfigurations.alex.activationPackage

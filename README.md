@@ -1,6 +1,6 @@
 # Dotfiles
 
-[![Install](https://github.com/alexarbogast/dotfiles/actions/workflows/build-and-publish.yml/badge.svg)](https://github.com/alexarbogast/dotfiles/actions/workflows/build-and-publish.yml)
+[![Install](https://github.com/alexarbogast/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/alexarbogast/dotfiles/actions/workflows/ci.yml)
 [![Nix Flake](https://img.shields.io/badge/Nix-flake-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
 [![Home Manager](https://img.shields.io/badge/Home_Manager-7EBAE4?logo=nixos&logoColor=white)](https://github.com/nix-community/home-manager)
 
@@ -212,10 +212,3 @@ cp ~/.config/nvim/lazy-lock.json ~/.dotfiles/nvim/lazy-lock.json
 ## Docker 
 
 See the [README.md](./docker/README.md) in the `docker` directory for info on building and testing the dotfiles in an isolated container.
-
-The pre-built docker image can be pulled from github with:
-
-```bash
-docker pull ghcr.io/alexarbogast/dotfiles:latest
-docker run -it --rm dotfiles:latest
-```
