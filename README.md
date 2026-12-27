@@ -212,10 +212,3 @@ cp ~/.config/nvim/lazy-lock.json ~/.dotfiles/nvim/lazy-lock.json
 ## Docker 
 
 See the [README.md](./docker/README.md) in the `docker` directory for info on building and testing the dotfiles in an isolated container.
-
-The pre-built docker image can be pulled from github with:
-
-```bash
-docker pull ghcr.io/alexarbogast/dotfiles:latest
-docker run -it --rm dotfiles:latest
-```
