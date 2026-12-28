@@ -79,6 +79,10 @@
     silent = false;
   };
   programs.fastfetch.enable = true;
+  programs.fzf = {
+    enable = true;
+    enableBashIntegration = true;
+  };
   programs.lazygit = {
     enable = true;
     settings = {
